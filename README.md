@@ -1,87 +1,49 @@
 # Supply Chain Optimization
 
-This project demonstrates how to optimize transportation and logistics costs using **Linear Programming** with Python and PuLP. It’s designed for portfolio presentation and stakeholder review.
+Finding the cheapest way to ship from four warehouses to five regions, using linear programming in Python.
 
----
+**Main finding:** the solver works, but the first comparison showed the "optimal" plan costing 64% **more** than before. The cause was two different cost formulas. Compared fairly, the plan is about 4% cheaper, on regions that are made up.
 
-## 📌 Executive Summary
-The project models shipping decisions from **origins (plants/warehouses)** to **destinations (markets/DCs)** to minimize total logistics cost while satisfying capacity and demand constraints. The solution produces a **shipment plan per lane, total cost, utilization rates, and KPIs**.
+## Results
 
----
+| | Cost of shipments as they were | Cost of the optimized plan | Change |
+|---|---:|---:|---:|
+| Notebook output | $1,377,925 | $2,259,414 | 64% higher |
+| **Same cost formula on both sides** | **$1,377,925** | **$1,321,423** | **4.1% lower** |
 
-## 🏢 Business Problem
-- **Objective**: Minimize total transportation + handling costs.  
-- **Constraints**:  
-  - Origin capacity  
-  - Destination demand  
-  - Non-negativity  
-  - Lane enable/disable as required  
-- **Outputs**:  
-  - Optimal shipment plan per lane  
-  - Total cost  
-  - Origin utilization  
-  - Unmet demand (expected = 0 if feasible)  
+The plan ships all 1,296,177 units and stays within every warehouse's stock. I added the second row in December 2026 as a check.
 
----
+## Tools
 
-## 📊 Dataset
-The notebook references `supply_chain_dataset.csv` with the following fields:
-- Origins and capacities  
-- Destinations and demands  
-- Per-lane unit transportation costs (plus optional lead time/emissions)  
-- Lane enable flags or batch requirements (optional)  
+| Tool | What I used it for |
+|---|---|
+| Python, pandas, NumPy | Data preparation and cost tables |
+| PuLP with the CBC solver | Linear programming |
+| Plotly, Matplotlib | Charts and a small dashboard |
+| Google Colab | Running the notebook |
 
----
+## How I built it
 
-## 🔎 Methodology
-1. **Decision Variables**:  
-   - `x[o,d]` = quantity shipped from origin `o` to destination `d`.  
+1. **Checked the data:** 5,000 orders with warehouse, product, stock, demand, cost, distance and delivery time. Nothing was missing.
+2. **Added destinations.** The file has none, so each order was given one of five regions at random.
+3. **Built a cost table** per warehouse and region.
+4. **Set up the model:** minimise total cost, never ship more than a warehouse holds, and meet every region's demand.
+5. **Solved it** with PuLP, which returned an optimal plan.
+6. **Added stock rules:** economic order quantity, safety stock at about 95% service, and reorder points.
 
-2. **Model**:  
-   - **Objective**: Minimize Σ (cost[o,d] × x[o,d])  
-   - **Supply Constraints**: For each origin, Σ_d x[o,d] ≤ capacity[o]  
-   - **Demand Constraints**: For each destination, Σ_o x[o,d] ≥ demand[d]  
-   - **Non-negativity**: x[o,d] ≥ 0  
+## Problems found and how I solved them
 
-3. **Tech Stack**:  
-   - pandas (data prep)  
-   - PuLP (optimization modeling)  
-   - matplotlib / plotly (visualization)  
+| Problem | How it showed up | Solution |
+|---|---|---|
+| The optimal plan looked worse | Savings came out at -63.97%, which an optimal plan should not do | The plan used the average of each order's cost per unit, so small, expensive orders counted too much. Total cost divided by total units gives the fair figure |
+| No destinations in the data | There was nowhere to ship to | Random regions, with a fixed seed. This shows the method works but makes the saving meaningless in business terms |
+| Cost does not follow distance | The correlation between distance and shipping cost is 0.00 | The numbers look randomly generated, so no conclusion about real routes is possible |
+| Holding cost counted twice | The order-quantity formula takes 20% of a figure that is already a holding cost | Not fixed. Treat the order quantities as an example of the method |
 
----
+## Run it
 
-## ✅ Exploratory Checks
-- Data completeness & duplicates  
-- Total capacity vs. total demand (feasibility check)  
-- Lane coverage (all destinations have inbound lanes)  
-- Cost validation (no negative or outlier costs)  
+Open the [notebook](Supply_Chain_Optimization%20%281%29.ipynb) in Google Colab and upload `supply_chain_dataset.csv` when asked. There is also a [report](Supply_Chain_Optimization_Report.pdf) and a [slide deck](Supply_Chain_Optimization_Slides.pptx), which still has blank results.
 
----
+## About this page
 
-## 📈 Results & KPIs
-- **Total optimized cost**: *To be filled after execution*  
-- **Active lanes used**: *To be filled*  
-- **Origin utilization rates**: *To be filled*  
-- **Unmet demand**: 0 (feasible solution)  
-
----
-
-## 💡 Business Impact
-The optimized plan demonstrates how logistics costs can be reduced while ensuring all demands are met. Example insight:  
-> “Our optimized plan reduces transportation cost by **X%**, while maintaining **100% demand fulfillment** and achieving **Y% capacity utilization**.”
-
----
-
-## 🔮 Scenarios & Next Steps
-- Capacity changes or temporary shutdowns  
-- Fuel price surges (cost scaling)  
-- Lane disruptions or new facilities  
-- Adding carbon cost or service-level constraints  
-
----
-
-## ⚙️ Reproducibility
-1. Place `supply_chain_dataset.csv` next to the notebook.  
-2. Install required libraries:  
-   ```bash
-   pip install pandas pulp matplotlib plotly
+This is a 2025 learning project. The README was redrafted in December 2026 with an AI assistant (Claude), which checked it against the files in this repository.
