@@ -1,5 +1,7 @@
 # Supply Chain Optimization
 
+**[Project report (PDF)](report/Project_Report.pdf)** · [read it on GitHub](report/Project_Report.md)
+
 Finding the cheapest way to ship from four warehouses to five regions, using linear programming in Python.
 
 **Main finding:** the solver works, but the first comparison showed the "optimal" plan costing 64% **more** than before. The cause was two different cost formulas. Compared fairly, the plan is about 4% cheaper, on regions that are made up.
